@@ -38,6 +38,18 @@ workflows:
           - condition: $statusCode == 200
           - condition: $response.body#/data/items/0/line_total == 4500000
           - condition: $response.body#/data/items/1/line_total == 850000
+        outputs:
+          id: $response.body#/data/items/0/id
+      - stepId: change-after-submit
+        operationId: updateRequestLine
+        x-dxos-role: REQUESTER
+        parameters:
+          - {name: id, in: path, value: $steps.lines.outputs.id}
+        requestBody:
+          payload: {estimated_unit_price: 9999999}
+        successCriteria:
+          - condition: $statusCode == 409
+          - condition: $response.body#/data/reason == 'RECORD_LOCKED'
       - stepId: approve
         operationId: actionRequestApprove
         x-dxos-role: UNIT_HEAD
