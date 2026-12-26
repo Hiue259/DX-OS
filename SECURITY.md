@@ -1,5 +1,7 @@
 # Chính sách bảo mật
 
+🇻🇳 **Tiếng Việt** | 🇬🇧 [English](./SECURITY_EN.md)
+
 ## Phiên bản được hỗ trợ
 
 | Phiên bản | Nhận bản vá bảo mật |

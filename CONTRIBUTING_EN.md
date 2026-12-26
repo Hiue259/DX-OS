@@ -5,13 +5,13 @@
 Thank you for your interest.
 This document says how to report a bug, set up an environment and send a change.
 The design direction is in [`docs/dynamic-core/README.md`](./docs/dynamic-core/README.md) (Vietnamese), the architecture in [`docs/en/ARCHITECTURE_EN.md`](./docs/en/ARCHITECTURE_EN.md).
-Everyone takes part under [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) (Vietnamese).
+Everyone takes part under [`CODE_OF_CONDUCT_EN.md`](./CODE_OF_CONDUCT_EN.md).
 
 ## Bugs and suggestions
 
 - **Bugs:** [create a bug report](https://github.com/KhuongSpring/DX-OS/issues/new?template=bug_report.yml) with the steps to reproduce and the version.
 - **Features:** [create a feature request](https://github.com/KhuongSpring/DX-OS/issues/new?template=feature_request.yml).
-- **Security vulnerabilities:** do not post them in public, follow [`SECURITY.md`](./SECURITY.md) (Vietnamese).
+- **Security vulnerabilities:** do not post them in public, follow [`SECURITY_EN.md`](./SECURITY_EN.md).
 
 ## Setting up an environment
 
@@ -91,7 +91,7 @@ cd ../frontend && npm install && npm run dev
 - **CI job names:** a verb and its object, at most four words, such as `Test the API`; the verb says what kind of work it is: `Build`, `Test`, `Check`, `Validate`, `Lint`, `Scan`, `Plan`, `Package`, `Publish`, `Rerun` or `Summarize`, and a matrix variant goes in parentheses at the end.
   A job name is the name of a required check in `.github/rulesets/main.json`, so two workflows never use the same name; when you rename a job, change the ruleset too and import it again on GitHub, and `check_workflow_names.py` checks these rules.
 - **Documents:** in Vietnamese, one sentence per line, describing only the current state.
-- **English versions of documents:** the `<NAME>_EN.md` files in `docs/en/` (for example `docs/en/03_integrate/API_EN.md`), `README_EN.md` and `CONTRIBUTING_EN.md` at the root, and the pages written for the documentation site in `website/i18n/en/`.
+- **English versions of documents:** the `<NAME>_EN.md` files in `docs/en/` (for example `docs/en/03_integrate/API_EN.md`), `README_EN.md`, `CONTRIBUTING_EN.md`, `SECURITY_EN.md` and `CODE_OF_CONDUCT_EN.md` at the root, and the pages written for the documentation site in `website/i18n/en/`.
   When you edit one side, edit the other in the same pull request, then run `python3 .github/scripts/check_translations.py --stamp <file>` to record that the two match; the `Docs` step of CI is red when the two drift apart, and the script checks only that they still have the same structure and are still confirmed, not whether the translation is right.
 - **Issues and pull requests:** write them in Vietnamese or English; the team reads and answers both.
 - **Backend messages:** write them in English with an `errorCode`; each new message needs a translation pattern in `frontend/src/shell/backendMessages.ts`, otherwise the interface shows the English text as it is.

@@ -3,13 +3,21 @@
     "vi": "5c4edd882a432fde",
     "en": "32be767728f88493"
   },
+  "CODE_OF_CONDUCT.md": {
+    "vi": "c36f9f25711bc5a8",
+    "en": "f9a4463fd8e2201f"
+  },
   "CONTRIBUTING.md": {
-    "vi": "9c43da72a6bc8a02",
-    "en": "1e8a128ecdfbb829"
+    "vi": "e0bec7e2440e0d02",
+    "en": "fa888fd90f6a814f"
   },
   "README.md": {
     "vi": "6dcab87d763a5568",
-    "en": "1bd808eeccde383a"
+    "en": "ed163b1606aa2d9b"
+  },
+  "SECURITY.md": {
+    "vi": "3b1583f008dc58d2",
+    "en": "7405ea22e2bf0dd8"
   },
   "docs/01_start/CONNECT.md": {
     "vi": "969e42e9e224ce4f",
@@ -113,6 +121,6 @@
   },
   "website/docs/intro.mdx": {
     "vi": "0396d8d6b2be8eb4",
-    "en": "52a48baa4bc6c550"
+    "en": "1f45426d932bd57c"
   }
 }
