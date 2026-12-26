@@ -24,8 +24,20 @@ workflows:
         successCriteria:
           - condition: $statusCode == 201
           - condition: $response.body#/data/status == 'submitted'
+          - condition: $response.body#/data/estimated_total == 5350000
         outputs:
           id: $response.body#/data/id
+      - stepId: lines
+        operationId: listRequestLine
+        x-dxos-role: UNIT_HEAD
+        parameters:
+          - {name: filter.request, in: query, value: $steps.file.outputs.id}
+          - {name: sort, in: query, value: id}
+          - {name: order, in: query, value: asc}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/data/items/0/line_total == 4500000
+          - condition: $response.body#/data/items/1/line_total == 850000
       - stepId: approve
         operationId: actionRequestApprove
         x-dxos-role: UNIT_HEAD
@@ -33,3 +45,4 @@ workflows:
           - {name: id, in: path, value: $steps.file.outputs.id}
         successCriteria:
           - condition: $response.body#/data/status == 'approved'
+          - condition: $response.body#/data/estimated_total == 5350000
