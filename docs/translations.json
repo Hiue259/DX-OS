@@ -16,8 +16,8 @@
     "en": "ed163b1606aa2d9b"
   },
   "SECURITY.md": {
-    "vi": "3b1583f008dc58d2",
-    "en": "7405ea22e2bf0dd8"
+    "vi": "af62fdc576ddeb65",
+    "en": "d5fd12478ab8dd69"
   },
   "docs/01_start/CONNECT.md": {
     "vi": "969e42e9e224ce4f",
@@ -40,12 +40,12 @@
     "en": "9ca603e05a620fd8"
   },
   "docs/02_build/MODEL.md": {
-    "vi": "846a026e5fa3976e",
-    "en": "665003d54eb51eac"
+    "vi": "549b4de10b00173c",
+    "en": "41b7929a4369b891"
   },
   "docs/03_integrate/API.md": {
-    "vi": "63bf35ce4221e9f1",
-    "en": "46180728ea4347d0"
+    "vi": "6e2e8bfdacc1ce51",
+    "en": "c62ae629e31152bc"
   },
   "docs/03_integrate/AUTH.md": {
     "vi": "71cce2a6d4e18912",
@@ -56,12 +56,12 @@
     "en": "9912c926a17ad0bb"
   },
   "docs/03_integrate/DATA.md": {
-    "vi": "ee3ce9fea3d4b474",
-    "en": "a6f56516330e2fb5"
+    "vi": "e9e9553714b9aa7a",
+    "en": "984e732b52a0cf95"
   },
   "docs/03_integrate/ERRORS.md": {
-    "vi": "a88cc5606c86909b",
-    "en": "84b4202ee33965db"
+    "vi": "d71487259bae026a",
+    "en": "778e0e9b03772b08"
   },
   "docs/03_integrate/EXTENSIONS.md": {
     "vi": "785da3b55f23efaf",
