@@ -15,7 +15,7 @@ entities:
     fields:
       purpose: {type: text, label: Mục đích đề nghị, required: true}
       estimated_total: {type: number, label: Tổng dự kiến, rollup: sum(request_line.line_total)}
-    access: {REQUESTER: own, UNIT_HEAD: all}
+    access: {REQUESTER: own, UNIT_HEAD: read}
     process: {family: approval, handler: UNIT_HEAD, editable_in: [returned]}
   request_line:
     label: Dòng hàng
