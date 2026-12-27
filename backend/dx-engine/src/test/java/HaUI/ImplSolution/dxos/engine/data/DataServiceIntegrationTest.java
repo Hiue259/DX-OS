@@ -94,6 +94,8 @@ class DataServiceIntegrationTest {
         claim:
           fields:
             title: {type: text, required: true}
+            total: {type: number, rollup: "sum(claim_line.amount)"}
+            paid: {type: number, rollup: "sum(claim_payment.amount)"}
           access: {STAFF: all}
           process: {family: approval, handler: STAFF}
         claim_line:
@@ -101,7 +103,16 @@ class DataServiceIntegrationTest {
           fields:
             claim: {type: reference, to: claim, required: true}
             title: {type: text}
+            amount: {type: number}
+            proof: {type: file}
           access: {STAFF: all}
+        claim_payment:
+          owner_via: claim
+          fields:
+            claim: {type: reference, to: claim, required: true}
+            amount: {type: number}
+          access: {STAFF: all}
+          process: {family: approval, handler: STAFF}
         claim_part:
           owner_via: line
           fields:
@@ -174,6 +185,7 @@ class DataServiceIntegrationTest {
           fields:
             bill: {type: reference, to: bill, required: true}
             note: {type: text}
+            reply_to: {type: reference, to: bill_note}
           access: {STAFF: all}
       """;
 
@@ -785,6 +797,72 @@ class DataServiceIntegrationTest {
     data.update(model, line, moving, body("title", "still open"));
   }
 
+  private static long version(String entity, long id) {
+    return ((Number) read(entity, id).get("version")).longValue();
+  }
+
+  // The change raises the version of the claim once, and a decision on the old one is refused.
+  private static void outdates(long claim, Runnable change) {
+    long read = version("claim", claim);
+    tx.executeWithoutResult(status -> change.run());
+    assertEquals(read + 1, version("claim", claim));
+    Model.Entity entity = model.entities().get("claim");
+    assertThrows(
+        ObjectOptimisticLockingFailureException.class,
+        () -> tx.execute(status -> data.act(model, entity, claim, "approve", null, read)));
+  }
+
+  @Test
+  void aDecisionOnTheVersionReadBeforeALineChangedIsRefused() {
+    Model.Entity claim = model.entities().get("claim");
+    Model.Entity line = model.entities().get("claim_line");
+    Map<String, Object> first = Map.of("create", List.of(body("title", "A", "amount", 100)));
+    Map<String, Object> request = body("title", "C", "_lines", Map.of("claim_line", first));
+    Map<String, Object> created =
+        tx.execute(status -> writer.create(model, claim, request, Map.of()));
+    long id = ((Number) created.get("id")).longValue();
+    assertEquals(0, version("claim", id));
+    long item =
+        jdbc.queryForObject(
+            "SELECT id FROM \"" + model.schema() + "\".claim_line WHERE claim = ?", Long.class, id);
+
+    outdates(id, () -> data.update(model, line, item, body("amount", 9000)));
+    outdates(id, () -> data.update(model, line, item, body("title", "B")));
+    outdates(id, () -> add("claim_part", "line", item));
+    outdates(id, () -> add("claim_note", "claim", id, "title", "N"));
+    outdates(id, () -> add("claim_payment", "claim", id, "amount", 5));
+    MockMultipartFile proof = new MockMultipartFile("f", "f.pdf", null, new byte[] {1});
+    outdates(id, () -> attachments.add(model, line, item, "proof", proof));
+    // A field and several lines in one save.
+    List<Map<String, Object>> more = List.of(body("amount", 1), body("amount", 2));
+    Map<String, Object> lines =
+        Map.of("create", more, "update", List.of(body("id", item, "amount", 3)));
+    Map<String, Object> change = body("title", "D", "_lines", Map.of("claim_line", lines));
+    outdates(id, () -> writer.update(model, claim, id, change, Map.of()));
+
+    long other = add("claim", "title", "O");
+    long before = version("claim", other);
+    outdates(id, () -> data.update(model, line, item, body("claim", other)));
+    assertEquals(before + 1, version("claim", other));
+    long left =
+        jdbc.queryForObject(
+            "SELECT min(id) FROM \"" + model.schema() + "\".claim_line WHERE claim = ?",
+            Long.class,
+            id);
+    outdates(id, () -> data.delete(model, line, left));
+  }
+
+  @Test
+  void aLineThatChangesNothingOrJoinsAClosedRecordKeepsTheVersion() {
+    long id = add("claim", "title", "C");
+    long note = add("claim_note", "claim", id, "title", "N");
+    long read = version("claim", id);
+    data.update(model, model.entities().get("claim_note"), note, body("title", "N"));
+    jdbc.update("UPDATE \"" + model.schema() + "\".claim SET status = 'approved' WHERE id = ?", id);
+    add("claim_note", "claim", id, "title", "late");
+    assertEquals(read, version("claim", id));
+  }
+
   @Test
   void aRecordIsWrittenWithItsLinesAndFilesOrNotAtAll() {
     Model.Entity purchase = model.entities().get("purchase");
@@ -978,8 +1056,37 @@ class DataServiceIntegrationTest {
   void savingLinesThatAreNotAddedUpDoesNotDeadlockWithAnotherSave() throws Exception {
     long id = ((Number) make("bill").get("id")).longValue();
     Map<String, Object> lines = Map.of("bill_note", Map.of("create", List.of(body("note", "x"))));
-    // Another writer holds the record shared, as a line it does not add up does.
-    saveDuring(id, lines, lock("bill", "SHARE", id), lock("bill", "NO KEY UPDATE", id));
+    // Another writer reads the record under a shared lock before it writes it.
+    saveDuring(
+        () -> changeBill(id, lines), lock("bill", "SHARE", id), lock("bill", "NO KEY UPDATE", id));
+    saveDuring(
+        () -> add("bill_note", "bill", id, "note", "y"),
+        lock("bill", "SHARE", id),
+        lock("bill", "NO KEY UPDATE", id));
+    assertEquals(2, version("bill", id));
+  }
+
+  @Test
+  void changingALineDoesNotDeadlockWithANewLineThatRefersToIt() throws Exception {
+    long id = add("bill");
+    long note = add("bill_note", "bill", id, "note", "x");
+    // The new line holds the record and then refers to the line being changed.
+    saveDuring(
+        () -> data.update(model, model.entities().get("bill_note"), note, body("note", "y")),
+        lock("bill", "NO KEY UPDATE", id),
+        () -> add("bill_note", "bill", id, "reply_to", note));
+  }
+
+  @Test
+  void movingALineDoesNotDeadlockWithALineMovedTheOtherWay() throws Exception {
+    long first = add("bill");
+    long second = add("bill");
+    long note = add("bill_note", "bill", second);
+    // The other move holds the first of the two records and then takes the second.
+    saveDuring(
+        () -> data.update(model, model.entities().get("bill_note"), note, body("bill", first)),
+        lock("bill", "NO KEY UPDATE", first),
+        lock("bill", "NO KEY UPDATE", second));
   }
 
   @Test
@@ -989,7 +1096,14 @@ class DataServiceIntegrationTest {
     Map<String, Object> lines =
         Map.of("bill_line", Map.of("update", List.of(body("id", line, "amount", 2))));
     // A change of the line alone holds the line first and then the record.
-    saveDuring(id, lines, lock("bill_line", "UPDATE", line), lock("bill", "NO KEY UPDATE", id));
+    saveDuring(
+        () -> changeBill(id, lines),
+        lock("bill_line", "UPDATE", line),
+        lock("bill", "NO KEY UPDATE", id));
+  }
+
+  private static void changeBill(long id, Map<String, Object> lines) {
+    writer.update(model, model.entities().get("bill"), id, body("_lines", lines), Map.of());
   }
 
   private static Runnable lock(String table, String strength, long id) {
@@ -1000,20 +1114,14 @@ class DataServiceIntegrationTest {
             id);
   }
 
-  // Saves lines of a bill while another transaction holds its first lock and then takes the next.
-  private static void saveDuring(long id, Map<String, Object> lines, Runnable first, Runnable next)
-      throws Exception {
-    Model.Entity bill = model.entities().get("bill");
+  // Runs a save while another transaction holds its first lock and then takes the next.
+  private static void saveDuring(Runnable write, Runnable first, Runnable next) throws Exception {
     CompletableFuture<Void> save =
         tx.execute(
             status -> {
               first.run();
               CompletableFuture<Void> saving =
-                  CompletableFuture.runAsync(
-                      () ->
-                          tx.executeWithoutResult(
-                              other ->
-                                  writer.update(model, bill, id, body("_lines", lines), Map.of())));
+                  CompletableFuture.runAsync(() -> tx.executeWithoutResult(other -> write.run()));
               Awaitility.await()
                   .until(
                       () ->

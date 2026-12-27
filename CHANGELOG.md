@@ -14,6 +14,9 @@ Mỗi phiên bản có một mục tóm tắt các điểm cốt lõi; mục Ch�
 ### Sửa lỗi
 
 - Bổ sung bản dịch tiếng Anh còn thiếu cho tên và mô tả của các mẫu có sẵn trong Bảng điều khiển.
+- Dòng của hồ sơ đổi thì `version` của hồ sơ tăng, nên người duyệt không quyết định được trên nội dung cũ của dòng: hành động gửi kèm `version` đã đọc trước đó trả `409` (`ERR_CONCURRENT_MODIFICATION`).
+  **Đổi hành vi khi nâng cấp:** biểu mẫu sửa và ứng dụng ngoài gửi `version` đọc trước khi dòng đổi cũng nhận `409`, và phải đọc lại hồ sơ.
+- Hai lần ghi cùng lúc chờ khóa của nhau thì một lần nhận `409` (`ERR_CONCURRENT_MODIFICATION`) để đọc lại rồi gửi lại.
 
 ### Tài liệu
 

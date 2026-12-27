@@ -248,6 +248,7 @@ The error codes are in [Error codes and rate limits](./ERRORS_EN.md).
 
 - It takes optional `version` and `modelVersion`; omitting them keeps the behavior of an old client.
 - A wrong version returns 409, and a changed model has `data.reason=MODEL_VERSION_CHANGED`.
+- The `version` of a record also rises when its lines change ([Writing a record with its lines and files](../02_build/MODEL_EN.md#writing-a-record-with-its-lines-and-files)), so a decision on the old content of a line returns 409 too.
 - The metadata lists:
   - the handling roles (`handlers`);
   - the actions with `roles`, `require` and `when` (`{field, op, value}`, where `op` is `==`, `!=`, `<`, `<=`, `>` or `>=`, `value` is a number for a `number` field, and `null` when there is no condition);

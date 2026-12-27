@@ -52,7 +52,7 @@ Test chậm gắn `@Tag("slow")`, bỏ qua bằng `-DexcludedGroups=slow`.
 
 ### Test của backend
 
-`./mvnw verify` chạy 605 test, khoảng một đến hai phút ở máy dev.
+`./mvnw verify` chạy 610 test, khoảng một đến hai phút ở máy dev.
 Test không cần Docker:
 
 | Nhóm | Kiểm gì |
@@ -72,7 +72,7 @@ Test cần Docker (PostgreSQL thật bằng Testcontainers, áp dụng migration
 | Test | Kiểm gì |
 |---|---|
 | `HistoryChainIntegrationTest` | Chuỗi băm của lịch sử: dòng bị sửa, bị xóa hay chen vào đều bị chỉ đúng chỗ; ghi chú không nằm trong chuỗi; không phụ thuộc múi giờ của phiên |
-| `DataServiceIntegrationTest` | Tạo, đọc, sửa, xóa trên bảng sinh từ mô hình: mã, mặc định, ràng buộc, quyền `own`, `all`, `read`, xung đột phiên bản, lọc, sắp xếp, phân trang, tìm không dấu, lịch sử, điều kiện trên tổng của hồ sơ ghi kèm dòng |
+| `DataServiceIntegrationTest` | Tạo, đọc, sửa, xóa trên bảng sinh từ mô hình: mã, mặc định, ràng buộc, quyền `own`, `all`, `read`, xung đột phiên bản, lọc, sắp xếp, phân trang, tìm không dấu, lịch sử, điều kiện trên tổng của hồ sơ ghi kèm dòng, phiên bản của hồ sơ khi dòng đổi, các lần lưu dòng cùng lúc không chờ nhau |
 | `ModelRegistryIntegrationTest` | Kho mô hình đọc phiên bản mới nhất, loại mô hình hỏng kèm lý do, giữ mô hình đang áp dụng |
 | `WorkflowIntegrationTest` | Hồ sơ đi qua quy trình trên Flowable thật: ai làm được hành động nào ở trạng thái nào, quyền theo dòng và đơn vị, phân công, hạn xử lý (kể cả hạn theo trường lựa chọn và trường ngày giờ), nhắc sắp đến hạn và quá hạn, tự đóng |
 | `ApplyIntegrationTest` | Kế hoạch và áp dụng tệp mô hình: mức rủi ro, dòng dữ liệu vi phạm, hồ sơ đã đóng được giữ nguyên khi có luật mới, hồ sơ đang mở, trường mà chỉ luật của hồ sơ đã đóng dùng, tiến trình đang chạy, áp dụng dừng giữa chừng rồi chạy tiếp hay bỏ, quay lui, áp dụng lúc khởi động, danh sách mô hình kèm tóm tắt của từng mô hình; công cụ lược đồ và Keycloak là bản thế |
@@ -230,7 +230,7 @@ Mỗi mục nêu điều phải thấy; lệnh và biến cấu hình chi tiết
     Bỏ một trạng thái tự thêm khỏi mô hình khi còn lượt đang mở ở trạng thái đó: lượt vẫn hiện trên lịch với nhãn cũ.
     Mở lịch rồi đặt một lượt bằng tài khoản khác: lượt mới tự hiện, kể cả khi đang kéo dở một lượt.
     Khai `editable_in: requested` rồi xác nhận một lượt: người đặt không kéo được lượt đó, người quản lý vẫn kéo được.
-9. **Lịch sử và ghi đè:** chi tiết hồ sơ hiện `Nhãn: cũ → mới` của từng trường; sửa hồ sơ đã bị người khác đổi thì báo "Bản ghi vừa được người khác thay đổi".
+9. **Lịch sử và ghi đè:** chi tiết hồ sơ hiện `Nhãn: cũ → mới` của từng trường; sửa hoặc duyệt hồ sơ mà người khác vừa đổi, kể cả chỉ đổi một dòng của hồ sơ, thì báo "Hồ sơ vừa được thay đổi, hãy xem lại."
 10. **Tài khoản của tôi:** mở Account Console của Keycloak ở tab mới, đã đăng nhập.
 11. **Lần chạy đầu trên máy sạch:** `admin` đăng nhập bằng mật khẩu tạm, bị buộc đổi mật khẩu, vào bảng điều khiển, áp dụng mẫu đầu tiên.
     Stack chạy dở: chỉ chạy `docker compose up -d postgres` rồi `dxos start` thì `doctor` ghi cổng PostgreSQL do chính stack giữ, không `FAIL`, và lệnh dựng nốt các dịch vụ còn lại.
@@ -548,6 +548,7 @@ Kiểm bằng đúng các lệnh và thao tác trong tài liệu.
     - Tạo `claim` kèm hai dòng `amount` 60 và 60 mà không có `note`: `400`, lỗi ở `note`.
       Form tạo `claim` cộng `total` theo các dòng đang nhập và đánh dấu `note` bắt buộc khi tổng vượt 100.
     - Gửi `total` khi tạo `claim`: `400`, lỗi `is calculated by the system`.
+    - Đọc `claim`, sửa `amount` của một dòng, rồi sửa `claim` kèm `version` đã đọc: `409` (`ERR_CONCURRENT_MODIFICATION`); không kèm `version` thì được.
     - Một dòng chọn `item` có `unit_price` 7: `price` của dòng là 7; đổi `unit_price` của `item` thành 9 thì `price` của dòng vẫn là 7.
     - Form tạo `claim` có bảng nhập dòng; trang `claim` liệt kê dòng, mục lịch sử có `lines_changed` nêu dòng thêm, đổi và xóa.
     - Xuất CSV danh sách `claim`, chọn kèm `claim_line`: mỗi dòng con một hàng, cột của `claim` lặp lại.

@@ -248,6 +248,7 @@ Mã lỗi ở [Mã lỗi và giới hạn tốc độ](./ERRORS.md).
 
 - Nhận `version` và `modelVersion` tùy chọn; bỏ qua thì giữ hành vi client cũ.
 - Sai phiên bản trả 409; đổi mô hình có `data.reason=MODEL_VERSION_CHANGED`.
+- `version` của hồ sơ tăng cả khi dòng của nó đổi ([Ghi hồ sơ cùng dòng và tệp](../02_build/MODEL.md#ghi-hồ-sơ-cùng-dòng-và-tệp)), nên quyết định trên nội dung cũ của dòng cũng trả 409.
 - Metadata liệt kê:
   - các vai xử lý (`handlers`);
   - hành động kèm `roles`, `require` và `when` (`{field, op, value}`: `op` là `==`, `!=`, `<`, `<=`, `>` hoặc `>=`, `value` là số với trường `number`, và `null` khi không có điều kiện);

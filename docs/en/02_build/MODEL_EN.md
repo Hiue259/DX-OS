@@ -941,6 +941,14 @@ Create and change requests take lines in `_lines`:
 - `update` and `delete` apply to a change only; a line not named stays as it is.
 - One level of lines, at most 200 in one request.
 
+**The version of a record when its lines change**
+
+- Each save that changes lines raises the `version` of the parent record once: a line added, edited, removed or moved, a file added to or removed from a line, also when it is done from the page of the line.
+- An approver or an edit form that opened the record before that gets `409` and has to read the record again.
+- Lines of lines raise the `version` of every record above them, up to the nearest one with a process.
+- A child record with its own process raises the `version` of the parent only when it changes one of its `rollup` numbers.
+- A closed record keeps its `version` when a line is added to it (`after_close: add`).
+
 **History and export**
 
 - Each save that changes lines writes one `lines_changed` entry to the history of the parent record: the lines added, changed (old and new values) and removed, also when a line is edited from its own page.

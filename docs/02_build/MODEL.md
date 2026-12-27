@@ -941,6 +941,14 @@ API tạo và sửa nhận dòng ở `_lines`:
 - `update` và `delete` chỉ dùng khi sửa; dòng không nêu thì giữ nguyên.
 - Một cấp dòng, tối đa 200 dòng một lần gửi.
 
+**Phiên bản của hồ sơ khi dòng đổi**
+
+- Mỗi lần lưu làm dòng đổi tăng `version` của hồ sơ cha một lần: thêm, sửa, xóa, chuyển dòng, đính hay gỡ tệp của dòng, kể cả khi làm từ trang riêng của dòng.
+- Người duyệt hoặc biểu mẫu sửa đã mở hồ sơ từ trước lúc đó nhận `409` và phải xem lại hồ sơ.
+- Dòng nhiều tầng tăng `version` của mọi hồ sơ phía trên, tới hồ sơ có quy trình gần nhất.
+- Hồ sơ con có quy trình riêng chỉ tăng `version` của hồ sơ cha khi làm đổi một con số `rollup` của nó.
+- Hồ sơ đã đóng giữ nguyên `version` khi nhận thêm dòng (`after_close: add`).
+
 **Lịch sử và xuất tệp**
 
 - Mỗi lần lưu làm dòng đổi ghi một mục `lines_changed` vào lịch sử của hồ sơ cha: dòng thêm, đổi (giá trị cũ và mới) và xóa, kể cả khi sửa từ trang riêng của dòng.
