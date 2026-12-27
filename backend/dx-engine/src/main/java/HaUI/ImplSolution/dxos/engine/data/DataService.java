@@ -796,6 +796,7 @@ public class DataService {
           model, entity, rows.get(0).get(entity.ownerVia()), before.get(entity.ownerVia()));
     }
     if (entity.process() != null) {
+      contentChanged(model, entity, id);
       // An agreement given for the person in a field does not pass to the one who replaces them.
       approvals.clearParties(
           model.name(),
@@ -1601,6 +1602,15 @@ public class DataService {
             + " SET updated_at = now(), version = version + 1 WHERE id = :id"
             + " AND xmin <> CAST(pg_current_xact_id() AS xid)",
         new MapSqlParameterSource("id", id));
+    contentChanged(model, entity, id);
+  }
+
+  // An agreement counts for what its person saw, so a change of the record takes away those of
+  // everyone but the person who makes it.
+  private void contentChanged(Model model, Entity entity, long id) {
+    if (entity.process() != null) {
+      approvals.clearOthers(model.name(), entity.name(), id, user.currentUserId());
+    }
   }
 
   // Its own text, or without one the record it refers to, such as the item of an order line.
@@ -1636,10 +1646,11 @@ public class DataService {
     }
   }
 
-  // A file added to or removed from a line changes the line.
+  // A file added or removed changes its record, and the records above when it is a line.
   @Transactional
-  public void lineFileChanged(
+  public void fileChanged(
       Model model, Entity entity, long id, String field, String before, String after) {
+    contentChanged(model, entity, id);
     if (isLine(entity)) {
       lineChanged(
           model,
@@ -3099,7 +3110,8 @@ public class DataService {
     }
   }
 
-  // The record is closed, or belongs through its owners to one that is.
+  // The record is closed, or belongs through its owners to one that is. Each owner is locked when
+  // read, so none closes before the write that follows.
   private boolean closed(Model model, Entity entity, Map<String, Object> row) {
     Entity at = entity;
     Map<String, Object> held = row;
@@ -3117,7 +3129,11 @@ public class DataService {
       at = model.entities().get(at.fields().get(at.ownerVia()).to());
       List<Map<String, Object>> rows =
           jdbc.queryForList(
-              "SELECT " + columns(at) + " FROM " + table(model, at) + " WHERE id = :id",
+              "SELECT "
+                  + columns(at)
+                  + " FROM "
+                  + table(model, at)
+                  + " WHERE id = :id FOR NO KEY UPDATE",
               new MapSqlParameterSource("id", parentId));
       if (rows.isEmpty()) {
         return false;

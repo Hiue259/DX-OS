@@ -4606,7 +4606,7 @@
     },
     "/api/v1/data/{model}/{entity}/{id}/approvals": {
       "get": {
-        "description": "For each action of the state that needs several parties, the parties with whether each has agreed, who agreed and when, and for a user field of the record who is expected. awaitsCaller is false when the action would refuse an agreement of the caller; true says nothing about the condition and the required fields of the action, and is also the answer when the accounts have to be asked and cannot be. Empty when no action of the state needs several parties.",
+        "description": "For each action of the state that needs several parties, the parties with whether each has agreed, who agreed and when, and for a user field of the record who is expected. awaitsCaller is false when the action would refuse an agreement of the caller; true says nothing about the condition and the required fields of the action, and is also the answer when the accounts have to be asked and cannot be. An agreement given before someone else changed the record no longer counts. Empty when no action of the state needs several parties.",
         "operationId": "approvals",
         "parameters": [
           {

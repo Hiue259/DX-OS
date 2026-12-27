@@ -677,6 +677,8 @@ reject: {by_field: manager, needs_note: true}
 - A person agrees once (`409`, `ALREADY_APPROVED`); a person who is no party still awaited is refused `403` (`NOT_A_PARTY`).
 - A `field:` party is the person in the field; with the field empty or the person no longer holding the role, a holder of the role of the action stands in.
 - Changing the person in the field of a `field:` party clears the agreement of that party; the new person agrees again.
+- A change of the record (a field, a file, a line or a `rollup` number) clears the agreements of the other people, who agree again; the person who makes the change keeps their own.
+  Saving without a change, and assigning the record, clear none.
 - A person who fits several parties agrees for the party named by the field first, so the others can still be met by other people.
 - Another action of the same state, such as reject, takes effect at once and clears the agreements given; the agreements are also cleared when the record leaves the state.
 - The record page has a **Parties that must agree** section (`GET .../{id}/approvals`), and the button of the action shows only to the people still awaited, except while Keycloak cannot be asked whether the person named in the field still holds the role.
@@ -947,6 +949,7 @@ Create and change requests take lines in `_lines`:
 - An approver or an edit form that opened the record before that gets `409` and has to read the record again.
 - Lines of lines raise the `version` of every record above them, up to the nearest one with a process.
 - A child record with its own process raises the `version` of the parent only when it changes one of its `rollup` numbers.
+- A record created with its lines starts at `version` 0.
 - A closed record keeps its `version` when a line is added to it (`after_close: add`).
 
 **History and export**

@@ -360,7 +360,8 @@ public class ModelOpenApi {
       if (!action.approvals().isEmpty()) {
         text.append(" Every party must agree through this action before the record moves: ")
             .append(String.join(", ", action.approvals()))
-            .append('.');
+            .append(
+                ". An agreement given before someone else changes the record no longer counts.");
       }
       if (action.check() != null) {
         text.append(
@@ -533,7 +534,9 @@ public class ModelOpenApi {
         new IntegerSchema()
             .format("int64")
             .readOnly(true)
-            .description("Rises with every change of the record and of its lines"));
+            .description(
+                "Rises once with each save that changes the record or its lines; a line added to a"
+                    + " closed record keeps it"));
     schema.addProperty(
         "webUrl",
         new StringSchema()

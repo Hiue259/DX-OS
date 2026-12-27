@@ -677,6 +677,8 @@ reject: {by_field: manager, needs_note: true}
 - Một người đồng ý một lần (`409`, `ALREADY_APPROVED`); người không thuộc bên nào còn chờ bị từ chối `403` (`NOT_A_PARTY`).
 - Bên `field:` là người ghi trong trường; trường trống hoặc người đó không còn giữ vai thì người giữ vai của hành động thay được.
 - Đổi người trong trường của một bên `field:` thì lượt đồng ý của bên đó bị xóa; bên mới đồng ý lại.
+- Hồ sơ đổi (trường, tệp, dòng, hoặc con số `rollup`) thì lượt đồng ý của những người khác bị xóa và họ đồng ý lại; người đổi giữ lượt của chính mình.
+  Lưu mà không đổi gì, và giao việc, không xóa lượt nào.
 - Người hợp với nhiều bên thì đồng ý cho bên theo trường trước, để các bên còn lại vẫn có người khác đảm nhận.
 - Hành động khác của cùng trạng thái, như từ chối, có hiệu lực ngay và xóa các lượt đã đồng ý; hồ sơ rời trạng thái thì các lượt cũng bị xóa.
 - Trang hồ sơ có mục **Các bên cần đồng ý** (`GET .../{id}/approvals`), và nút của hành động chỉ hiện với người còn được chờ, trừ lúc chưa hỏi được Keycloak người ghi trong trường còn giữ vai hay không.
@@ -947,6 +949,7 @@ API tạo và sửa nhận dòng ở `_lines`:
 - Người duyệt hoặc biểu mẫu sửa đã mở hồ sơ từ trước lúc đó nhận `409` và phải xem lại hồ sơ.
 - Dòng nhiều tầng tăng `version` của mọi hồ sơ phía trên, tới hồ sơ có quy trình gần nhất.
 - Hồ sơ con có quy trình riêng chỉ tăng `version` của hồ sơ cha khi làm đổi một con số `rollup` của nó.
+- Hồ sơ tạo kèm dòng bắt đầu ở `version` 0.
 - Hồ sơ đã đóng giữ nguyên `version` khi nhận thêm dòng (`after_close: add`).
 
 **Lịch sử và xuất tệp**

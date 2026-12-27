@@ -29,6 +29,7 @@ import HaUI.ImplSolution.dxos.engine.exception.ModelValidationException;
 import HaUI.ImplSolution.dxos.engine.files.AttachmentCleaner;
 import HaUI.ImplSolution.dxos.engine.files.AttachmentService;
 import HaUI.ImplSolution.dxos.engine.meta.MetaController;
+import HaUI.ImplSolution.dxos.engine.process.Approvals;
 import HaUI.ImplSolution.dxos.engine.process.BookingGuard;
 import HaUI.ImplSolution.dxos.engine.process.Deadlines;
 import HaUI.ImplSolution.dxos.engine.process.ProcessRules;
@@ -96,12 +97,14 @@ class DataServiceIntegrationTest {
             title: {type: text, required: true}
             total: {type: number, rollup: "sum(claim_line.amount)"}
             paid: {type: number, rollup: "sum(claim_payment.amount)"}
+            scan: {type: file}
           access: {STAFF: all}
           process: {family: approval, handler: STAFF}
         claim_line:
           owner_via: claim
           fields:
             claim: {type: reference, to: claim, required: true}
+            checked: {type: number, rollup: "sum(claim_check.amount)"}
             title: {type: text}
             amount: {type: number}
             proof: {type: file}
@@ -110,6 +113,13 @@ class DataServiceIntegrationTest {
           owner_via: claim
           fields:
             claim: {type: reference, to: claim, required: true}
+            amount: {type: number}
+          access: {STAFF: all}
+          process: {family: approval, handler: STAFF}
+        claim_check:
+          owner_via: line
+          fields:
+            line: {type: reference, to: claim_line, required: true}
             amount: {type: number}
           access: {STAFF: all}
           process: {family: approval, handler: STAFF}
@@ -801,11 +811,15 @@ class DataServiceIntegrationTest {
     return ((Number) read(entity, id).get("version")).longValue();
   }
 
-  // The change raises the version of the claim once, and a decision on the old one is refused.
+  // The change raises the version of the claim once, a decision on the old one is refused, and an
+  // agreement someone else gave before it no longer counts.
   private static void outdates(long claim, Runnable change) {
     long read = version("claim", claim);
+    Approvals approvals = new Approvals(jdbc);
+    approvals.add(model.name(), "claim", claim, "approve", "STAFF", "someone-else", "Someone");
     tx.executeWithoutResult(status -> change.run());
     assertEquals(read + 1, version("claim", claim));
+    assertEquals(List.of(), approvals.of(model.name(), "claim", claim));
     Model.Entity entity = model.entities().get("claim");
     assertThrows(
         ObjectOptimisticLockingFailureException.class,
@@ -813,7 +827,7 @@ class DataServiceIntegrationTest {
   }
 
   @Test
-  void aDecisionOnTheVersionReadBeforeALineChangedIsRefused() {
+  void aDecisionOnWhatTheRecordHeldBeforeAChangeIsRefused() {
     Model.Entity claim = model.entities().get("claim");
     Model.Entity line = model.entities().get("claim_line");
     Map<String, Object> first = Map.of("create", List.of(body("title", "A", "amount", 100)));
@@ -826,6 +840,9 @@ class DataServiceIntegrationTest {
         jdbc.queryForObject(
             "SELECT id FROM \"" + model.schema() + "\".claim_line WHERE claim = ?", Long.class, id);
 
+    outdates(id, () -> data.update(model, claim, id, body("title", "C2")));
+    MockMultipartFile scan = new MockMultipartFile("s", "s.pdf", null, new byte[] {1});
+    outdates(id, () -> attachments.add(model, claim, id, "scan", scan));
     outdates(id, () -> data.update(model, line, item, body("amount", 9000)));
     outdates(id, () -> data.update(model, line, item, body("title", "B")));
     outdates(id, () -> add("claim_part", "line", item));
@@ -1050,6 +1067,26 @@ class DataServiceIntegrationTest {
                 java.math.BigDecimal.class,
                 id)
             .stripTrailingZeros());
+  }
+
+  @Test
+  void aTotalUnderARecordBeingClosedKeepsItsNumberAndTheVersion() throws Exception {
+    long id = add("claim", "title", "C");
+    long line = add("claim_line", "claim", id);
+    long read = version("claim", id);
+    // The check has its own process, so nothing but the total of the line leads to the claim.
+    saveDuring(
+        () -> add("claim_check", "line", line, "amount", 5),
+        lock("claim", "UPDATE", id),
+        () ->
+            jdbc.update(
+                "UPDATE \"" + model.schema() + "\".claim SET status = 'approved' WHERE id = ?",
+                id));
+    assertEquals(read, version("claim", id));
+    assertEquals(
+        0,
+        java.math.BigDecimal.ZERO.compareTo(
+            (java.math.BigDecimal) read("claim_line", line).get("checked")));
   }
 
   @Test

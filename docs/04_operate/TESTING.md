@@ -52,7 +52,7 @@ Test chậm gắn `@Tag("slow")`, bỏ qua bằng `-DexcludedGroups=slow`.
 
 ### Test của backend
 
-`./mvnw verify` chạy 610 test, khoảng một đến hai phút ở máy dev.
+`./mvnw verify` chạy 612 test, khoảng một đến hai phút ở máy dev.
 Test không cần Docker:
 
 | Nhóm | Kiểm gì |
@@ -72,9 +72,9 @@ Test cần Docker (PostgreSQL thật bằng Testcontainers, áp dụng migration
 | Test | Kiểm gì |
 |---|---|
 | `HistoryChainIntegrationTest` | Chuỗi băm của lịch sử: dòng bị sửa, bị xóa hay chen vào đều bị chỉ đúng chỗ; ghi chú không nằm trong chuỗi; không phụ thuộc múi giờ của phiên |
-| `DataServiceIntegrationTest` | Tạo, đọc, sửa, xóa trên bảng sinh từ mô hình: mã, mặc định, ràng buộc, quyền `own`, `all`, `read`, xung đột phiên bản, lọc, sắp xếp, phân trang, tìm không dấu, lịch sử, điều kiện trên tổng của hồ sơ ghi kèm dòng, phiên bản của hồ sơ khi dòng đổi, các lần lưu dòng cùng lúc không chờ nhau |
+| `DataServiceIntegrationTest` | Tạo, đọc, sửa, xóa trên bảng sinh từ mô hình: mã, mặc định, ràng buộc, quyền `own`, `all`, `read`, xung đột phiên bản, lọc, sắp xếp, phân trang, tìm không dấu, lịch sử, điều kiện trên tổng của hồ sơ ghi kèm dòng, phiên bản của hồ sơ khi dòng đổi, các lần lưu dòng cùng lúc đều xong mà không khóa chéo nhau (deadlock), hồ sơ vừa đóng giữ nguyên tổng và phiên bản |
 | `ModelRegistryIntegrationTest` | Kho mô hình đọc phiên bản mới nhất, loại mô hình hỏng kèm lý do, giữ mô hình đang áp dụng |
-| `WorkflowIntegrationTest` | Hồ sơ đi qua quy trình trên Flowable thật: ai làm được hành động nào ở trạng thái nào, quyền theo dòng và đơn vị, phân công, hạn xử lý (kể cả hạn theo trường lựa chọn và trường ngày giờ), nhắc sắp đến hạn và quá hạn, tự đóng |
+| `WorkflowIntegrationTest` | Hồ sơ đi qua quy trình trên Flowable thật: ai làm được hành động nào ở trạng thái nào, quyền theo dòng và đơn vị, phân công, hạn xử lý (kể cả hạn theo trường lựa chọn và trường ngày giờ), nhắc sắp đến hạn và quá hạn, tự đóng, nhiều bên đồng ý và lượt đồng ý khi hồ sơ đổi |
 | `ApplyIntegrationTest` | Kế hoạch và áp dụng tệp mô hình: mức rủi ro, dòng dữ liệu vi phạm, hồ sơ đã đóng được giữ nguyên khi có luật mới, hồ sơ đang mở, trường mà chỉ luật của hồ sơ đã đóng dùng, tiến trình đang chạy, áp dụng dừng giữa chừng rồi chạy tiếp hay bỏ, quay lui, áp dụng lúc khởi động, danh sách mô hình kèm tóm tắt của từng mô hình; công cụ lược đồ và Keycloak là bản thế |
 | `ProjectAdministrationTest` | Quản trị viên nền tảng, quản trị viên dự án và người ngoài làm được gì với dự án, tài khoản và ứng dụng ngoài |
 | `DeliveryIntegrationTest` | Hàng đợi gửi đi đúng thứ tự và thử lại, tệp đích webhook, kiểm tra trước khi chuyển trạng thái, khóa chống gửi trùng |
@@ -461,6 +461,8 @@ Kiểm bằng đúng các lệnh và thao tác trong tài liệu.
     - Khóa tài khoản A trong Keycloak rồi tải lại trang của người giữ vai MANAGER kia: nút `approve` và nút Từ chối hiện và bấm được.
       Mở khóa A và tạo một hồ sơ mới đang chờ trước các phép thử tiếp theo, vì các hồ sơ trước đã đổi trạng thái.
     - Sau một lượt `approve` của A, đổi `manager` sang người B: mục **Các bên cần đồng ý** báo bên `manager` chưa đồng ý, B đồng ý được.
+    - Sau một lượt `approve` của ACCOUNTANT, người nộp sửa một trường của hồ sơ: trang A đang mở tự báo bên ACCOUNTANT đang chờ, và A bấm `approve` thì hồ sơ chưa chuyển.
+      ACCOUNTANT bấm `approve` lần nữa thì hồ sơ chuyển.
     - A vừa là `manager` vừa giữ vai ACCOUNTANT bấm `approve` thì đồng ý cho bên `manager`; một ACCOUNTANT khác bấm `approve` thì hồ sơ chuyển.
 
 ### Trợ lý

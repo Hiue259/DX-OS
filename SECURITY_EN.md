@@ -63,10 +63,10 @@ Out of scope:
 
 - Vulnerabilities in upstream software (Keycloak, Apache APISIX, PostgreSQL, SeaweedFS, Flowable, ClamAV) that are not caused by the configuration in this repository; report them to the upstream project.
   If a pinned version has a published vulnerability, still report it here so that the team can upgrade it.
-- The demo accounts and passwords of the online demo are published in `README.md`; this is by design, not a vulnerability.
+- The demo accounts and passwords that the team publishes for the online demo; this is by design, not a vulnerability.
   If such an account can get into the dashboard or the monitoring screens, that is still in scope.
 - Installations run by other organizations: report to that organization; if the vulnerability is in the code, report it here.
-- Phishing, physical attacks on the computers of members, and automated scan results that do not show an impact.
+- Social engineering (including phishing), physical attacks on the computers of members, and automated scan results that do not show an impact.
 
 ## Disclosure
 

@@ -434,6 +434,7 @@ public class DataController {
               + " expected. awaitsCaller is false when the action would refuse an agreement of the"
               + " caller; true says nothing about the condition and the required fields of the"
               + " action, and is also the answer when the accounts have to be asked and cannot be."
+              + " An agreement given before someone else changed the record no longer counts."
               + " Empty when no action of the state needs several parties.")
   public ApiResponse<List<DataService.AwaitedAction>> approvals(
       @PathVariable String model, @PathVariable String entity, @PathVariable long id) {
