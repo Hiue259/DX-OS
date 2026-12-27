@@ -303,7 +303,7 @@ function FullConsole() {
         />
       )}
       {schema && section === "models/templates" && (
-        <TemplatesTab templates={templates} onUse={(template) => edit(template.content, t("Mẫu {name}", { name: template.name }), null, null, template.scenario)} />
+        <TemplatesTab templates={templates} onUse={(template) => edit(template.content, t("Mẫu {name}", { name: t(template.name) }), null, null, template.scenario)} />
       )}
       {/* Kept while another page of the console shows, so the conversation is still there after a review. */}
       {schema && chat?.enabled && (
