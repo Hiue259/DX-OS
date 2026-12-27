@@ -186,7 +186,7 @@ Token cấp cho client của dịch vụ soạn mô hình (`dxos-authoring`) ch�
 | `GET /api/v1/data/{model}/{entity}/quality` | Số đo chất lượng của các dòng | Theo vai |
 | `POST /api/v1/data/{model}/{entity}/{id}/actions/{action}` | Hành động của quy trình | Theo vai |
 | `POST .../{id}/assign`, `GET .../{id}/handlers` | Giao việc; danh sách người giao được | Theo vai |
-| `GET .../{id}/approvals` | Các bên một hành động của trạng thái hiện tại còn chờ, bên nào đã đồng ý; `awaitsCaller` là `false` khi hành động sẽ từ chối lượt đồng ý của người gọi, `true` thì điều kiện và trường bắt buộc của hành động vẫn chưa xét, và đó cũng là câu trả lời khi cần hỏi Keycloak mà chưa hỏi được | Theo vai |
+| `GET .../{id}/approvals` | Các bên một hành động của trạng thái hiện tại còn chờ, bên nào đã đồng ý (lượt đồng ý trước khi người khác đổi hồ sơ không còn được tính); `awaitsCaller` là `false` khi hành động sẽ từ chối lượt đồng ý của người gọi, `true` thì điều kiện và trường bắt buộc của hành động vẫn chưa xét, và đó cũng là câu trả lời khi cần hỏi Keycloak mà chưa hỏi được | Theo vai |
 | `GET .../{id}/designation` | Với mỗi hành động của trạng thái hiện tại có `by_field`, người gọi có đúng là người được chỉ định không (chỉ điều kiện `by_field`, quyền và điều kiện khác của hành động vẫn phải kiểm) | Theo vai |
 | `GET .../{id}/events` | Dòng lịch sử của bản ghi | Theo vai |
 | `.../{id}/files` | Tải lên, liệt kê, lấy link tải có hạn (`/{fileId}/link`) và gỡ tệp đính kèm | Theo vai |
@@ -248,6 +248,7 @@ Mã lỗi ở [Mã lỗi và giới hạn tốc độ](./ERRORS.md).
 
 - Nhận `version` và `modelVersion` tùy chọn; bỏ qua thì giữ hành vi client cũ.
 - Sai phiên bản trả 409; đổi mô hình có `data.reason=MODEL_VERSION_CHANGED`.
+- `version` của hồ sơ tăng cả khi dòng của nó đổi ([Ghi hồ sơ cùng dòng và tệp](../02_build/MODEL.md#ghi-hồ-sơ-cùng-dòng-và-tệp)), nên quyết định trên nội dung cũ của dòng cũng trả 409.
 - Metadata liệt kê:
   - các vai xử lý (`handlers`);
   - hành động kèm `roles`, `require` và `when` (`{field, op, value}`: `op` là `==`, `!=`, `<`, `<=`, `>` hoặc `>=`, `value` là số với trường `number`, và `null` khi không có điều kiện);

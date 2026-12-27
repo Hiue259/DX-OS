@@ -186,7 +186,7 @@ A token issued to the client of the model authoring service (`dxos-authoring`) m
 | `GET /api/v1/data/{model}/{entity}/quality` | Quality figures of the rows | By role |
 | `POST /api/v1/data/{model}/{entity}/{id}/actions/{action}` | An action of the workflow | By role |
 | `POST .../{id}/assign`, `GET .../{id}/handlers` | Assign work; the list of people it can be assigned to | By role |
-| `GET .../{id}/approvals` | The parties an action of the current state still waits for, and which have agreed; `awaitsCaller` is `false` when the action would refuse an agreement of the caller, and `true` leaves the condition and the required fields of the action unchecked and is also the answer when Keycloak has to be asked and cannot be | By role |
+| `GET .../{id}/approvals` | The parties an action of the current state still waits for, and which have agreed (an agreement given before someone else changed the record no longer counts); `awaitsCaller` is `false` when the action would refuse an agreement of the caller, and `true` leaves the condition and the required fields of the action unchecked and is also the answer when Keycloak has to be asked and cannot be | By role |
 | `GET .../{id}/designation` | For each action of the current state with `by_field`, whether the caller fits the `by_field` condition (the role and other conditions of the action still apply) | By role |
 | `GET .../{id}/events` | The history stream of the record | By role |
 | `.../{id}/files` | Upload, list, get a download link with an expiry (`/{fileId}/link`) and remove attachments | By role |
@@ -248,6 +248,7 @@ The error codes are in [Error codes and rate limits](./ERRORS_EN.md).
 
 - It takes optional `version` and `modelVersion`; omitting them keeps the behavior of an old client.
 - A wrong version returns 409, and a changed model has `data.reason=MODEL_VERSION_CHANGED`.
+- The `version` of a record also rises when its lines change ([Writing a record with its lines and files](../02_build/MODEL_EN.md#writing-a-record-with-its-lines-and-files)), so a decision on the old content of a line returns 409 too.
 - The metadata lists:
   - the handling roles (`handlers`);
   - the actions with `roles`, `require` and `when` (`{field, op, value}`, where `op` is `==`, `!=`, `<`, `<=`, `>` or `>=`, `value` is a number for a `number` field, and `null` when there is no condition);

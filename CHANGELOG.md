@@ -14,11 +14,18 @@ Mỗi phiên bản có một mục tóm tắt các điểm cốt lõi; mục Ch�
 ### Sửa lỗi
 
 - Các lỗi về lịch làm việc và công thức trong tệp mô hình được hiển thị bằng tiếng Việt khi giao diện dùng tiếng Việt.
+- Bổ sung bản dịch tiếng Anh còn thiếu cho tên và mô tả của các mẫu có sẵn trong Bảng điều khiển.
+- Dòng của hồ sơ đổi thì `version` của hồ sơ tăng, nên người duyệt không quyết định được trên nội dung cũ của dòng: hành động gửi kèm `version` đã đọc trước đó trả `409` (`ERR_CONCURRENT_MODIFICATION`).
+  **Đổi hành vi khi nâng cấp:** biểu mẫu sửa và ứng dụng ngoài gửi `version` đọc trước khi dòng đổi cũng nhận `409`, và phải đọc lại hồ sơ.
+- Hai lần ghi cùng lúc chờ khóa của nhau thì một lần nhận `409` (`ERR_CONCURRENT_MODIFICATION`) để đọc lại rồi gửi lại.
+- Hồ sơ, tệp hay dòng của hồ sơ đổi thì lượt đồng ý của những người khác bị xóa và họ được chờ đồng ý lại, nên hồ sơ cần nhiều bên đồng ý (`approvals`) không chuyển bằng lượt đồng ý trên nội dung cũ.
+  **Đổi hành vi khi nâng cấp:** hồ sơ đang chờ nhiều bên mà có người đổi nội dung thì các bên khác đã đồng ý phải đồng ý lại.
 
 ### Tài liệu
 
 - `CONTRIBUTING_EN.md` là bản tiếng Anh của `CONTRIBUTING.md`; `README_EN.md` trỏ tới bản này và `check_translations.py` kiểm hai bản khớp nhau.
 - `SECURITY_EN.md` và `CODE_OF_CONDUCT_EN.md` là bản tiếng Anh của `SECURITY.md` và `CODE_OF_CONDUCT.md`; các trang tiếng Anh trỏ tới hai bản này và `check_translations.py` kiểm từng cặp khớp nhau.
+- `CONTRIBUTING.md` và `CONTRIBUTING_EN.md` hướng dẫn người đóng góp từng bước, từ chọn việc tới khi pull request được gộp, kèm những chỗ hay sót và phần nhóm lo.
 
 ## [2.4.1] - 2026-12-25
 
