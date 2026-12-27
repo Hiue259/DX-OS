@@ -11,6 +11,10 @@ Mỗi phiên bản có một mục tóm tắt các điểm cốt lõi; mục Ch�
 
 - Thêm mẫu Đề nghị mua sắm với nhiều dòng hàng, tổng dự kiến tự tính và quy trình trưởng đơn vị duyệt, trả lại hoặc từ chối.
 
+### Sửa lỗi
+
+- Các lỗi về lịch làm việc và công thức trong tệp mô hình được hiển thị bằng tiếng Việt khi giao diện dùng tiếng Việt.
+
 ### Tài liệu
 
 - `CONTRIBUTING_EN.md` là bản tiếng Anh của `CONTRIBUTING.md`; `README_EN.md` trỏ tới bản này và `check_translations.py` kiểm hai bản khớp nhau.
