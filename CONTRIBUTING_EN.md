@@ -47,30 +47,76 @@ cd ../frontend && npm install && npm run dev
 | `LICENSES` | Licenses | The full license texts of the repository, following the REUSE standard |
 | `.github` | Shared | CI workflows, issue and pull request templates, branch rules, check scripts |
 
-## Process
+## Sending a change
 
-1. Create a branch from `Khuong/main`, the integration branch; `main` receives only released versions.
-   Name the branch `<type>/<issue number>-<short description>`, for example `feat/272-prometheus-metrics`, where the type is `feat`, `fix`, `docs`, `refactor`, `test` or `chore`.
-   Team members create branches directly in the repository; anyone outside the team forks the repository, creates the branch in the fork and sends the pull request from there.
-2. Keep changes small, with one purpose each.
-   A new feature comes with an automated check: a backend test in `backend/*/src/test`, a Vitest test in `frontend/src` when it is pure logic of the web interface, or a check in an `e2e/api/check_*.py` script when the feature runs only on a real stack.
-   For a bug fix, add a check that catches that very bug when it is possible.
-   Write only test cases whose failure would do harm: faults that break the system or lose data, wrong permissions or wrong business logic, bugs that have happened before.
-   Do not write tests only for form (ordinary input, the wording of an error message, formatting, trivial cases); still write one when an input rule or an error message decides behavior or is a bug that has happened.
-   One behavior per test, and short files.
-3. Run the check commands in the table below before you send the change.
-4. Send the pull request to `Khuong/main` and fill in the checklist of the template, with `Closes #<issue number>` when the pull request is enough to close the issue.
-   When a check is red because of a network fault or the rate limit of a service that the job downloads from (Maven Central, the GitHub API), CI runs it again by itself, with no need to rerun it by hand.
-   The image build step retries inside the job up to three times, and the `Rerun` workflow reruns the failed jobs of a run up to twice when every failed job has a fault of that kind; the list of faults is in [`.github/scripts/transient_errors.txt`](.github/scripts/transient_errors.txt).
-   `Rerun` reads the log of a failed job up to three times, and once more after a minute if it has not been able to read it at all (the reason it could not be read is in the job summary), and waits one to two minutes before the rerun, so that the rate limit of the service has time to pass.
-   Compile errors, broken tests and wrong licenses are not rerun.
-   The `Platform` workflow builds the five images of the repository once in the `images` job and keeps them in the Actions cache under the hash of the files that make them; the jobs that need the stack load the images from there, so a commit that changes none of those files rebuilds nothing.
-   The `Rerun` workflow takes effect only when it is on `main`, because GitHub triggers `workflow_run` only from the default branch.
-   A pull request to `main` must have green checks as the ruleset in [`.github/rulesets/README.md`](.github/rulesets/README.md) (Vietnamese) requires.
+You do not need to know the whole project to start: fixing an unclear sentence, translating a few lines or adding a template all help.
+If you are unsure at any step, just ask in the issue or the pull request, in Vietnamese or English.
+
+1. **Pick something you like.**
+   For a first contribution, look at the [`good first issue`](https://github.com/KhuongSpring/DX-OS/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) label, because these issues already say where to start.
+   If you have an idea of your own, [create an issue](#bugs-and-suggestions) so that we can talk about it before you put in the work; for something small like a typo, send a pull request directly.
+2. **Say on the issue that you would like to do it.**
+   One sentence is enough, with how you plan to do it if you already have an idea.
+   The team will assign the issue to you so that nobody does the same work twice.
+3. **Get the code.**
+   Fork the repository on GitHub, then create a branch from `Khuong/main`, which collects the changes for the next release (`123` is the issue number):
+
+   ```bash
+   git clone https://github.com/<your-account>/DX-OS.git
+   cd DX-OS
+   git remote add upstream https://github.com/KhuongSpring/DX-OS.git
+   git fetch upstream
+   git switch --no-track -c docs/123-fix-the-guide upstream/Khuong/main
+   ```
+
+4. **Make the change and try it.**
+   The "Done when" part of the issue says what the result should be.
+   If you find something else worth fixing, mention it on the issue, so that your pull request stays small and easy to review.
+   Try your change with the [check commands](#check-commands) for the part you changed; if you only edit documents, you do not need to bring up the system.
+5. **Send a pull request to `Khuong/main`.**
+   Push the branch to your fork with `git push -u origin HEAD`, then open the pull request on GitHub; the base branch is set to `main` by default, so change it to `Khuong/main`.
+   Say briefly what you changed and how you tried it; the template has a section for each.
+   Put the issue number after `Closes #` when the change is enough to close that issue.
+   The checklist in the template covers every kind of change, so keep only the lines that apply to yours.
+   If a command cannot run on your computer, say so and leave its box empty; CI will run it instead.
+6. **Finish it together with the team.**
+   The team reads the pull request and comments on it there; "Changes requested" means that a few points are left, not that it was rejected.
+   If you agree with a comment, fix it and push more commits to the same branch; if you do not, tell us why and we will talk it over.
+   CodeRabbit and Greptile are bots that comment automatically and are sometimes wrong, so you do not have to do everything they say.
+
+### What the team takes care of
+
+- Starting CI: a pull request from a fork needs the approval of the team, so it is normal to see no checks at first.
+- Linking the issue to the pull request, merging it when it is ready, then writing the result on the issue.
+- Closing the issue when the next release reaches `main`, so the issue stays open for a while after the merge.
+
+### Things that are easy to miss
+
+A quick look before you send the change saves you another round:
+
+- A number, name or list you changed also appears somewhere else: find it with `git grep "<the text you changed>"`.
+- A document has an English version: edit both versions, then record it as in the table of check commands.
+- Users can see the change: add a line to the `[Unreleased]` section of `CHANGELOG.md` (in Vietnamese).
+- Permissions or an approval workflow changed: try both the people who are allowed and the people who must be refused.
+- Trial files, passwords or real data are mixed into the change: take them out before you commit.
+
+### When a test is needed
+
+- **Needed:** a new feature, and a bug fix when that very bug can be checked.
+- **Not needed:** edits to documents and translations, and cases that only check form, such as ordinary input, the wording of an error message or formatting.
+  When an input rule or an error message decides behavior, or has caused a bug before, a test is still worth writing.
+- **What to check:** places where a mistake does harm, such as breaking the system, losing data, wrong permissions, wrong business logic or a bug that has happened before.
+- **Where to write it:** `backend/*/src/test` for the backend, Vitest in `frontend/src` for pure logic of the web interface, and an `e2e/api/check_*.py` script when the feature runs only on a real stack.
+- **How to write it:** one behavior per test, and short files.
+
+### Check commands
+
+You only need to run the lines for the part you changed.
 
 | Changed part | Check command |
 |---|---|
 | Backend | `./mvnw spotless:check`, then `./mvnw verify` in `backend/`; the test groups and how to measure coverage are in [`docs/04_operate/TESTING.md`](./docs/04_operate/TESTING.md) (Vietnamese), "Test của backend" |
+| Model files | `deploy/dxos lint <file>`, which needs no running system ([how to prepare](./docs/en/02_build/MODEL_EN.md#checking-a-file-before-applying)); for a bundled template, also run `./mvnw -pl dx-engine -am test -Dtest='BundledTemplatesTest,TemplateScenariosTest' -Dsurefire.failIfNoSpecifiedTests=false` in `backend/` |
 | Frontend | `npx tsc --noEmit`, `npm run lint`, then `npm test` in `frontend/` |
 | Whole stack | The `e2e/api/check_*.py` scripts in the order given in [`docs/04_operate/TESTING.md`](./docs/04_operate/TESTING.md), section 4, on a newly built stack |
 | Licenses | `python3 .github/scripts/check_licenses.py`; `python3 .github/scripts/check_license_inventory.py check`; `python3 .github/scripts/check_license_texts.py` (needs the network) |
@@ -79,13 +125,32 @@ cd ../frontend && npm install && npm run dev
 | Classifier | `python3 -m unittest discover -s tools/classifier/tests`; `python3 tools/classifier/evaluate.py --task <task> --input tools/classifier/eval/acceptance/<task>.csv --check` |
 | Licenses of the versions in use | `GITHUB_TOKEN=... python3 .github/scripts/check_upstream_licenses.py` and `python3 -m unittest discover -s .github/scripts/tests` |
 | References between documents | `python3 .github/scripts/check_doc_refs.py` |
+| Documents in two languages | `python3 .github/scripts/check_translations.py`; once the two versions match, record it with `--stamp <file>` |
 | Documentation site | `npm run build` in `website/` |
 | Interface in the browser | See [`e2e/README.md`](./e2e/README.md) (Vietnamese) |
 | Workflow | `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12` |
 
+### When CI is red
+
+- **Compile errors, broken tests or wrong licenses:** open the log of that check, fix the problem and push a new commit; CI does not rerun these by itself.
+  If the log is unclear, ask in the pull request.
+- **A network fault or the rate limit of a service that the job downloads from (Maven Central, the GitHub API):** you do not need to do anything, CI runs it again by itself.
+
+Details for people who change the workflows:
+
+- The image build step retries inside the job up to three times, and the `Rerun` workflow reruns the failed jobs of a run up to twice when every failed job failed because of the network or a rate limit; the list of faults is in [`.github/scripts/transient_errors.txt`](.github/scripts/transient_errors.txt).
+- `Rerun` reads the log of a failed job up to three times, and once more after a minute if it has not been able to read it at all (the reason it could not be read is in the job summary), and waits one to two minutes before the rerun, so that the rate limit of the service has time to pass.
+- `Rerun` takes effect only when it is on `main`, because GitHub triggers `workflow_run` only from the default branch.
+- The `Platform` workflow builds the five images of the repository once in the `images` job and keeps them in the Actions cache under the hash of the files that make them; the jobs that need the stack load the images from there, so a commit that changes none of those files rebuilds nothing.
+- A pull request to `main` must have green checks as the ruleset in [`.github/rulesets/README.md`](.github/rulesets/README.md) (Vietnamese) requires.
+
 ## Conventions
 
-- **Commits:** in English, in the imperative, with the issue number at the end of the subject, for example `feat: add the approval template (#123)`.
+You only need to read the lines about the part you change.
+
+- **Branches:** `<type>/<issue number>-<short description>`, for example `feat/272-prometheus-metrics`, where the type is `feat`, `fix`, `docs`, `refactor`, `test` or `chore`; leave out the number when there is no issue.
+  Team members create branches directly in the repository; `main` receives only released versions.
+- **Commits:** in English, in the imperative, with the issue number (if there is one) at the end of the subject, for example `feat: add the approval template (#123)`.
 - **Code:** Java 21, formatted with google-java-format (run `./mvnw spotless:apply`); comments are short, describe the current behavior and are in English.
 - **API:** `@Operation` descriptions are in English; every response is wrapped in `ApiResponse`.
 - **CI job names:** a verb and its object, at most four words, such as `Test the API`; the verb says what kind of work it is: `Build`, `Test`, `Check`, `Validate`, `Lint`, `Scan`, `Plan`, `Package`, `Publish`, `Rerun` or `Summarize`, and a matrix variant goes in parentheses at the end.
@@ -103,7 +168,9 @@ cd ../frontend && npm install && npm run dev
 
 | Situation | What to do |
 |---|---|
-| Your branch is behind `Khuong/main` | `git fetch origin`, `git rebase origin/Khuong/main`, resolve the conflicts, then `git push --force-with-lease` |
+| You no longer have time for it | Leave a comment on the issue or the pull request so that the team can assign it again; you are always welcome back with another issue |
+| Your commits show another account | Set `git config user.email` to an email of your GitHub account before you commit; for a last commit that already exists, run `git commit --amend --reset-author` |
+| Your branch is behind `Khuong/main` | `git fetch upstream`, `git rebase upstream/Khuong/main`, resolve the conflicts, then `git push --force-with-lease`; for a branch directly in the repository, use `origin` in place of `upstream` |
 | You opened the pull request to `main` by mistake | Click **Edit** next to the title and change the base branch to `Khuong/main`; `main` receives only releases |
 | A conflict in a lock file (`package-lock.json`...) | Take the version of `Khuong/main`, run the package installer again to regenerate the lock file, then commit |
 | Wrong commit message, not pushed yet | `git commit --amend` |

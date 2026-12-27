@@ -15,6 +15,7 @@ Mỗi phiên bản có một mục tóm tắt các điểm cốt lõi; mục Ch�
 
 - `CONTRIBUTING_EN.md` là bản tiếng Anh của `CONTRIBUTING.md`; `README_EN.md` trỏ tới bản này và `check_translations.py` kiểm hai bản khớp nhau.
 - `SECURITY_EN.md` và `CODE_OF_CONDUCT_EN.md` là bản tiếng Anh của `SECURITY.md` và `CODE_OF_CONDUCT.md`; các trang tiếng Anh trỏ tới hai bản này và `check_translations.py` kiểm từng cặp khớp nhau.
+- `CONTRIBUTING.md` và `CONTRIBUTING_EN.md` hướng dẫn người đóng góp từng bước, từ chọn việc tới khi pull request được gộp, kèm những chỗ hay sót và phần nhóm lo.
 
 ## [2.4.1] - 2026-12-25
 
