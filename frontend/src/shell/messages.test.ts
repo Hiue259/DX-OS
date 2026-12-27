@@ -50,6 +50,27 @@ describe("messages of the backend", () => {
     );
   });
 
+  it.each([
+    ["day fri is listed twice; day sat is listed twice", "Ngày fri được ghi hai lần; Ngày sat được ghi hai lần"],
+    ["holiday 2027-01-01 is listed twice; holiday 2027-01-02 is listed twice", "Ngày nghỉ 2027-01-01 được ghi hai lần; Ngày nghỉ 2027-01-02 được ghi hai lần"],
+    ["unknown calendar, declared in calendars: office, support; formula is empty", "Lịch làm việc không có, các lịch khai trong calendars: office, support; formula không được để trống"],
+    ["formula reads first_value, a calculated field declared after it; formula reads next_value, a calculated field declared after it", "formula đọc first_value, một trường tính toán được khai sau nó; formula đọc next_value, một trường tính toán được khai sau nó"],
+    ["unknown calendar, declared in calendars: none; formula gives a date; subtract two date fields to get a number of days", "Lịch làm việc không có, các lịch khai trong calendars: none; formula cho kết quả kiểu date; hãy trừ hai trường kiểu date để tính số ngày"],
+    ["day fri is listed twice; line 4, column 6: day sat is listed twice", "Ngày fri được ghi hai lần; line 4, column 6: day sat is listed twice"],
+  ])("does not consume joined model problems in captured values: %s", (english, vietnamese) => {
+    const positioned = `line 3, column 5: ${english}`;
+    expect(translateBackend(positioned, "vi")).toBe(`dòng 3, cột 5: ${vietnamese}`);
+    expect(translateBackend(positioned, "en")).toBe(positioned);
+  });
+
+  it("keeps joined messages and translated field reasons separate", () => {
+    const joined = "day mon is listed twice; day tue is listed twice";
+    expect(translateBackend(joined, "vi")).toBe("Ngày mon được ghi hai lần; Ngày tue được ghi hai lần");
+    const prefixed = "title: record 7 not found; Something new";
+    expect(translateBackend(prefixed, "vi")).toBe("title: Không tìm thấy record 7; Something new");
+    expect(translateBackend(prefixed, "en")).toBe(prefixed);
+  });
+
   it("translates the reasons the account service gives for a refused input", () => {
     expect(translateBackend("username: contains characters that are not allowed")).toBe("username: Có ký tự không được phép");
     expect(translateBackend("email: is not a valid email address")).toBe("email: Không phải địa chỉ email hợp lệ");
